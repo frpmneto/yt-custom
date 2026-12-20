@@ -30,6 +30,7 @@
   const ICON_CHECK = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
   const ICON_BOX = 'M19 5v14H5V5h14m0-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2z';
   const ICON_BOX_ON = 'M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z';
+  const ICON_RELOAD = 'M17.65 6.35A7.96 7.96 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z';
   const ICON_PLUS = 'M20 12.5h-7.5V20h-1v-7.5H4v-1h7.5V4h1v7.5H20z';
   const ICON_LIST = 'M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z';
 
@@ -367,6 +368,18 @@
       qrow.appendChild(chip);
     }
     menu.appendChild(qrow);
+
+    // Atualizar: o bridge.js (que tem acesso à API do Chrome) recebe o pedido e recarrega a extensão
+    menu.appendChild(el('div', 'ytc-sep'));
+    const upd = el('div', 'ytc-item');
+    upd.appendChild(svg(ICON_RELOAD));
+    upd.appendChild(el('span', null, 'Atualizar extensão'));
+    upd.addEventListener('click', () => {
+      closeMenu();
+      toast('Atualizando…');
+      window.dispatchEvent(new CustomEvent('ytc-reload'));
+    });
+    menu.appendChild(upd);
     showMenu(anchor, menu);
   }
 

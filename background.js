@@ -1,7 +1,8 @@
-// Recarga automática durante o desenvolvimento: só roda quando a extensão foi
-// carregada sem compactação. A cada 30 s compara os arquivos com a última versão
-// vista; se algum mudou, recarrega a extensão e as abas do YouTube.
-const FILES = ['manifest.json', 'content.js', 'style.css', 'background.js'];
+// Recarga da extensão e das abas do YouTube, de dois jeitos:
+// - pelo botão "Atualizar extensão" da ⚙️;
+// - sozinha, quando a extensão foi carregada sem compactação: a cada 30 s compara
+//   os arquivos com a última versão vista e recarrega se algum mudou.
+const FILES = ['manifest.json', 'content.js', 'style.css', 'background.js', 'bridge.js'];
 const KEY = 'devHash';
 
 async function hashFiles() {
@@ -32,6 +33,15 @@ async function afterReload() {
   await chrome.storage.local.remove('reloadTabs');
   for (const t of await chrome.tabs.query({ url: 'https://www.youtube.com/*' })) chrome.tabs.reload(t.id);
 }
+
+// Botão "Atualizar extensão" da ⚙️ (via bridge.js)
+chrome.runtime.onMessage.addListener(msg => {
+  if (msg?.type !== 'reload') return;
+  (async () => {
+    await chrome.storage.local.set({ [KEY]: await hashFiles(), reloadTabs: true });
+    chrome.runtime.reload();
+  })();
+});
 
 chrome.alarms.create('dev-reload', { periodInMinutes: 0.5 });
 chrome.alarms.onAlarm.addListener(a => { if (a.name === 'dev-reload') check(); });

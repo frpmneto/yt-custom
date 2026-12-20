@@ -8,7 +8,7 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 - Tira Compartilhar, Download e Denunciar.
 - Botões de playlist: um clique salva o vídeo na playlist, outro clique tira. Na ⚙️ você adiciona quantos quiser, troca a playlist de cada um, apaga ou arrasta para mudar a ordem.
 - Botão de velocidade: o clique abre os valores prontos (0.5x a 4x) e a roda do mouse em cima dele aumenta ou diminui.
-- ⚙️ com as configurações: botões de playlist, playlists do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K).
+- ⚙️ com as configurações: botões de playlist, playlists do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K) e um botão para atualizar a extensão.
 
 **Player**
 - Velocidade também no player, com Ctrl + roda em cima do vídeo e com Shift + > / <, usando o mesmo passo.
@@ -32,7 +32,7 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 - Salvar e tirar de playlists usa a API interna do YouTube (`youtubei/v1/playlist/get_add_to_playlist` e `browse/edit_playlist`), autenticada com o cabeçalho `SAPISIDHASH` montado a partir do cookie da sessão. Nada sai do navegador.
 - A interface é montada com `createElement` em vez de `innerHTML`, porque o YouTube exige Trusted Types.
 - Um `MutationObserver` recoloca os botões quando o YouTube redesenha a página.
-- Um service worker (`background.js`) recarrega a extensão sozinho quando os arquivos mudam, só no modo de desenvolvedor.
+- Um service worker (`background.js`) recarrega a extensão pelo botão da ⚙️ (o pedido passa pelo `bridge.js`, que roda isolado e tem acesso à API do Chrome) e sozinho quando os arquivos mudam, no modo de desenvolvedor.
 - As configurações ficam no `localStorage` do youtube.com (chaves `ytc.*`).
 
 ## Instalar
