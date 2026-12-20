@@ -1,6 +1,6 @@
 # YT Custom
 
-Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o Enhancer for YouTube só com o que eu uso.
+Chrome extension to remove useless buttons and let you personalize the interface.
 
 ## O que faz
 
