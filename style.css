@@ -1,0 +1,222 @@
+/* ---------- Esconde o que não presta ---------- */
+ytd-watch-metadata #top-level-buttons-computed > yt-button-view-model:has(button[aria-label="Share"]),
+ytd-watch-metadata #top-level-buttons-computed > yt-button-view-model:has(button[aria-label="Compartilhar"]),
+ytd-watch-metadata #flexible-item-buttons > yt-button-view-model:has(button[aria-label="Share"]),
+ytd-watch-metadata #flexible-item-buttons > yt-button-view-model:has(button[aria-label="Compartilhar"]),
+ytd-watch-metadata ytd-download-button-renderer,
+ytd-watch-metadata #actions ytd-menu-renderer > yt-button-shape,
+ytd-watch-metadata #actions ytd-menu-renderer > yt-icon-button.dropdown-trigger {
+  display: none !important;
+}
+
+/* ---------- Barra de salvar ---------- */
+#ytc-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  align-self: flex-start;
+  height: 40px;
+  margin: 0 0 0 8px;
+  flex-shrink: 0;
+}
+.ytc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  padding: 0 16px 0 12px;
+  border: none;
+  border-radius: 20px;
+  background: var(--yt-spec-badge-chip-background, rgba(255,255,255,.1));
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  font: 500 14px/40px Roboto, Arial, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 180px;
+}
+.ytc-pill:hover { background: var(--yt-spec-button-chip-background-hover, rgba(255,255,255,.2)); }
+.ytc-pill span { overflow: hidden; text-overflow: ellipsis; }
+.ytc-pill svg { width: 24px !important; height: 24px !important; min-width: 24px; fill: currentColor; flex-shrink: 0; }
+.ytc-pill span { min-width: 0; }
+.ytc-pill.ytc-on svg { color: #3ea6ff; fill: #3ea6ff; }
+.ytc-pill.ytc-empty { opacity: .6; font-style: italic; }
+.ytc-pill.ytc-busy { opacity: .5; pointer-events: none; }
+
+/* ---------- Menus ---------- */
+.ytc-menu {
+  position: fixed;
+  z-index: 99999;
+  min-width: 220px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: var(--yt-spec-menu-background, #282828);
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  box-shadow: 0 4px 32px rgba(0,0,0,.4);
+  font: 400 14px Roboto, Arial, sans-serif;
+}
+.ytc-menu-title {
+  padding: 6px 16px 10px;
+  font-weight: 500;
+  opacity: .7;
+  font-size: 13px;
+}
+.ytc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: 36px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ytc-item:hover { background: rgba(255,255,255,.1); }
+.ytc-item svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+.ytc-item.ytc-on svg { fill: #3ea6ff; }
+.ytc-item .ytc-tag { margin-left: auto; font-size: 11px; opacity: .6; }
+.ytc-sep { height: 1px; margin: 6px 0; background: rgba(255,255,255,.1); }
+
+/* ---------- Velocidade no player ---------- */
+.ytp-button.ytc-speed {
+  width: auto !important;
+  min-width: 48px;
+  padding: 0 6px !important;
+  font: 500 14px Roboto, Arial, sans-serif;
+  color: #fff;
+  text-align: center;
+  vertical-align: top;
+}
+.ytc-speed-menu { min-width: 90px; }
+.ytc-speed-menu .ytc-item { justify-content: center; }
+.ytc-speed-menu .ytc-item.ytc-on { color: #3ea6ff; font-weight: 500; }
+
+/* ---------- Aviso ---------- */
+#ytc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: 99999;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: #f1f1f1;
+  color: #0f0f0f;
+  font: 500 14px Roboto, Arial, sans-serif;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+#ytc-toast.show { opacity: 1; }
+
+/* ---------- Lixeira nas playlists ---------- */
+.ytc-trash {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.ytc-trash:hover { background: rgba(255,255,255,.15); }
+.ytc-trash svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* painel da playlist na página do vídeo */
+ytd-playlist-panel-video-renderer, ytd-playlist-video-renderer { position: relative; }
+ytd-playlist-panel-video-renderer > .ytc-trash,
+ytd-playlist-video-renderer > .ytc-trash {
+  position: absolute;
+  right: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+ytd-playlist-panel-video-renderer.ytc-can-remove:hover > .ytc-trash,
+ytd-playlist-video-renderer.ytc-can-remove:hover > .ytc-trash { display: flex; }
+
+/* página da playlist */
+yt-lockup-view-model:hover .ytc-trash { display: flex; }
+
+/* menu do YouTube aberto por baixo dos panos: invisível */
+html.ytc-quiet tp-yt-iron-dropdown,
+html.ytc-quiet yt-sheet-view-model,
+html.ytc-quiet ytd-popup-container { opacity: 0 !important; }
+
+/* botão só com ícone (engrenagem) */
+.ytc-pill.ytc-icon-only { width: 40px; padding: 0; justify-content: center; }
+
+/* linha "Roda do mouse  [0.5x] [1x]" na engrenagem */
+.ytc-row { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 16px; }
+.ytc-row > span { margin-right: auto; padding-right: 12px; }
+.ytc-chip {
+  height: 28px; padding: 0 10px; border: none; border-radius: 8px;
+  background: rgba(255,255,255,.1); color: inherit;
+  font: 500 13px Roboto, Arial, sans-serif; cursor: pointer;
+}
+.ytc-chip:hover { background: rgba(255,255,255,.2); }
+.ytc-chip.ytc-on { background: #f1f1f1; color: #0f0f0f; }
+
+/* Pular com as setas: o YouTube esconde tempo/capítulo durante o pulo (unified seek). Mostra sempre. */
+.ytp-unified-seek-active.ytp-unified-seek-hide-controls .ytp-chrome-controls,
+.ytp-unified-seek-active.ytp-unified-seek-hide-controls .ytp-chrome {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* ---------- Menu lateral ---------- */
+/* Home e Shorts (a seção inteira do topo) */
+ytd-guide-section-renderer:has(> #items > ytd-guide-entry-renderer a#endpoint[href="/"]),
+ytd-guide-entry-renderer:has(a#endpoint[href="/"]),
+ytd-guide-entry-renderer:has(a#endpoint[title="Shorts"]),
+/* Downloads */
+ytd-guide-entry-renderer:has(a#endpoint[href="/feed/downloads"]),
+/* Explore */
+ytd-guide-section-renderer:has(a#endpoint[href="/gaming"]),
+ytd-guide-section-renderer:has(a#endpoint[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]),
+/* More from YouTube */
+ytd-guide-section-renderer:has(a#endpoint[href^="https://music.youtube.com"]),
+ytd-guide-section-renderer:has(a#endpoint[href="/labs"]),
+/* You: Your videos, Podcasts e o "Show more/less" (sem eles a seção já fica toda aberta) */
+ytd-guide-entry-renderer:has(a#endpoint[href^="https://studio.youtube.com"]),
+ytd-guide-entry-renderer:has(a#endpoint[href="/feed/podcasts"]),
+ytd-guide-entry-renderer:has(a#endpoint[title="Podcasts"]),
+ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) ytd-guide-collapsible-entry-renderer,
+/* Report history e o rodapé (About, Press, Copyright…) */
+ytd-guide-section-renderer:has(a#endpoint[href="/reporthistory"]),
+ytd-guide-renderer #footer,
+/* menu lateral fininho (quando recolhido) */
+ytd-mini-guide-entry-renderer:has(a[href="/"]),
+ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+ytd-mini-guide-entry-renderer:has(a[href="/feed/downloads"]) {
+  display: none !important;
+}
+/* Subscriptions: nenhum canal até clicar em "Show more" */
+ytd-guide-section-renderer:has(a#endpoint[href="/feed/subscriptions"])
+  #items:has(> ytd-guide-collapsible-entry-renderer:not([expanded])) > ytd-guide-entry-renderer {
+  display: none !important;
+}
+
+/* atalho de playlist no menu lateral (imita as entradas do YouTube) */
+.ytc-guide-entry a {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 40px;
+  margin-right: 12px; /* mesma largura das entradas do YouTube */
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  font: 400 14px/20px Roboto, Arial, sans-serif;
+  text-decoration: none;
+}
+.ytc-guide-entry a:hover { background: var(--yt-spec-badge-chip-background, rgba(255,255,255,.1)); }
+.ytc-guide-entry.ytc-active a { background: var(--yt-spec-badge-chip-background, rgba(255,255,255,.1)); font-weight: 500; }
+.ytc-guide-entry svg { width: 24px; height: 24px; fill: currentColor; flex-shrink: 0; }
