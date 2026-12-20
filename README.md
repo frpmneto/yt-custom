@@ -2,64 +2,64 @@
 
 Chrome extension to remove useless buttons and let you personalize the interface.
 
-## O que faz
+## Features
 
-**Botões embaixo do vídeo**
-- Tira Compartilhar, Download e Denunciar.
-- Botões de playlist: um clique salva o vídeo na playlist, outro clique tira. Na ⚙️ você adiciona quantos quiser, troca a playlist de cada um, apaga ou arrasta para mudar a ordem.
-- Botão de velocidade: o clique abre os valores prontos (0.5x a 4x) e a roda do mouse em cima dele aumenta ou diminui.
-- ⚙️ com as configurações: botões de playlist, playlists do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K) e um botão para atualizar a extensão.
+**Buttons below the video**
+- Removes Share, Download and Report.
+- Playlist buttons: one click saves the video to a playlist, another click removes it. In ⚙️ you can add as many as you want, change each button's playlist, delete them or drag them to reorder.
+- Speed button: click it for preset speeds (0.5x to 4x), or scroll over it to go up or down.
+- ⚙️ settings: playlist buttons, sidebar playlists, scroll step (0.5x or 1x), video quality (Auto, 1080p, 1440p or 4K) and a button to reload the extension.
 
 **Player**
-- Velocidade também no player, com Ctrl + roda em cima do vídeo e com Shift + > / <, usando o mesmo passo.
-- A velocidade escolhida vale para os próximos vídeos.
-- Volume na roda do mouse em cima do botão de volume.
-- Vídeos abertos em aba de segundo plano ficam pausados até você ir para a aba.
-- Ctrl+R continua de onde o vídeo estava, em vez de voltar para 0:00.
-- Os títulos dos capítulos aparecem na hora ao avançar ou voltar com as setas.
+- Speed control on the player too, with Ctrl + scroll over the video or Shift + > / <, using the same step.
+- The chosen speed carries over to the next videos.
+- Scroll over the volume button to change the volume.
+- Videos opened in a background tab stay paused until you switch to that tab.
+- Ctrl+R resumes where the video was instead of restarting at 0:00.
+- Chapter titles show up immediately when seeking with the arrow keys.
 
 **Playlists**
-- Lixeira ao passar o mouse em um vídeo da playlist, como o YouTube tinha antes.
+- A trash button on hover for each video in a playlist, like YouTube used to have.
 
-**Menu lateral**
-- Sem Home, Shorts, Downloads, Explore, Your videos, Podcasts, Report history e o rodapé.
-- Os canais de Subscriptions só aparecem ao clicar em Show more.
-- A seção You fica sempre aberta, com atalhos para as playlists que você marcar na ⚙️, logo depois de Watch later.
+**Sidebar**
+- Hides Home, Shorts, Downloads, Explore, Your videos, Podcasts, Report history and the footer.
+- Subscription channels only show after clicking Show more.
+- The You section stays expanded, with shortcuts to the playlists you pick in ⚙️, right after Watch later.
 
-## Como funciona
+## How it works
 
-- Um content script em `world: MAIN`, para ter acesso ao player e aos eventos de navegação do YouTube (`yt-navigate-finish`).
-- Salvar e tirar de playlists usa a API interna do YouTube (`youtubei/v1/playlist/get_add_to_playlist` e `browse/edit_playlist`), autenticada com o cabeçalho `SAPISIDHASH` montado a partir do cookie da sessão. Nada sai do navegador.
-- A interface é montada com `createElement` em vez de `innerHTML`, porque o YouTube exige Trusted Types.
-- Um `MutationObserver` recoloca os botões quando o YouTube redesenha a página.
-- O botão de atualizar da ⚙️ recarrega a extensão pelo service worker (`background.js`). O pedido passa pelo `bridge.js`, que roda isolado e tem acesso à API do Chrome.
-- As configurações ficam no `localStorage` do youtube.com (chaves `ytc.*`).
+- A content script runs in `world: MAIN` to access the player and YouTube's navigation events (`yt-navigate-finish`).
+- Saving to and removing from playlists uses YouTube's internal API (`youtubei/v1/playlist/get_add_to_playlist` and `browse/edit_playlist`), authenticated with a `SAPISIDHASH` header built from the session cookie. Nothing leaves the browser.
+- The UI is built with `createElement` instead of `innerHTML`, because YouTube enforces Trusted Types.
+- A `MutationObserver` puts the buttons back whenever YouTube re-renders the page.
+- The reload button in ⚙️ reloads the extension through the service worker (`background.js`). The request goes through `bridge.js`, which runs in the isolated world and has access to the Chrome extension API.
+- Settings are stored in youtube.com's `localStorage` (`ytc.*` keys).
 
-## Instalar
+## Installing
 
-A extensão não está na Chrome Web Store, então a instalação é manual. Leva uns 2 minutos e funciona no Chrome, no Edge, no Brave e em outros navegadores baseados no Chrome.
+The extension isn't on the Chrome Web Store, so it has to be installed manually. It takes about 2 minutes and works in Chrome, Edge, Brave and other Chromium-based browsers.
 
-1. **Baixe o código:** nesta página, clique no botão verde **Code** e depois em **Download ZIP**.
-2. **Extraia o ZIP:** clique com o botão direito no arquivo baixado e escolha **Extrair tudo**. Vai aparecer uma pasta `yt-custom-main`. Deixe essa pasta num lugar fixo (por exemplo, em Documentos), porque o navegador lê a extensão direto dela. Se a pasta for apagada, a extensão para de funcionar.
-3. **Abra a página de extensões:** digite `chrome://extensions` na barra de endereço e aperte Enter. No Edge é `edge://extensions`.
-4. **Ligue o Modo do desenvolvedor:** é uma chave no canto superior direito da página (no Edge, fica no menu da esquerda).
-5. **Carregue a extensão:** clique em **Carregar sem compactação** e escolha a pasta `yt-custom-main`, a que tem o arquivo `manifest.json` dentro.
-6. **Pronto:** abra ou recarregue o YouTube.
+1. **Download the code:** on this page, click the green **Code** button, then **Download ZIP**.
+2. **Extract the ZIP:** right-click the downloaded file and choose **Extract All**. You'll get a `yt-custom-main` folder. Keep it somewhere permanent (for example, Documents): the browser loads the extension straight from that folder, so if it's deleted, the extension stops working.
+3. **Open the extensions page:** type `chrome://extensions` in the address bar and press Enter. In Edge it's `edge://extensions`.
+4. **Turn on Developer mode:** it's a toggle in the top-right corner of the page (in Edge, it's in the left menu).
+5. **Load the extension:** click **Load unpacked** and select the `yt-custom-main` folder (the one with `manifest.json` inside).
+6. **Done:** open or reload YouTube.
 
-### Primeiro uso
+### First use
 
-- Abra qualquer vídeo. Embaixo dele aparecem o botão de velocidade (`1x`) e a ⚙️.
-- Na ⚙️, clique em **Adicionar botão** e escolha uma playlist sua para ganhar um botão de salvar com 1 clique.
-- Para os botões de playlist funcionarem, você precisa estar logado no YouTube.
-- Funciona com o YouTube em português ou em inglês.
+- Open any video. Below it you'll see the speed button (`1x`) and ⚙️.
+- In ⚙️, click **Adicionar botão** (Add button) and pick one of your playlists to get a one-click save button.
+- You need to be signed in to YouTube for the playlist buttons to work.
+- Works with YouTube set to English or Portuguese.
 
-### Atualizar para uma versão nova
+### Updating to a new version
 
-1. Baixe o ZIP de novo (passos 1 e 2) e substitua os arquivos da pasta antiga pelos novos.
-2. Num vídeo do YouTube, clique em **⚙️ → Atualizar extensão**.
+1. Download the ZIP again (steps 1 and 2) and replace the files in the old folder with the new ones.
+2. On any YouTube video, click **⚙️ → Atualizar extensão** (Reload extension).
 
-As suas configurações continuam salvas.
+Your settings are kept.
 
-### Desinstalar
+### Uninstalling
 
-Em `chrome://extensions`, clique em **Remover** no cartão da YT Custom.
+In `chrome://extensions`, click **Remove** on the YT Custom card.
