@@ -136,6 +136,8 @@
 
   function showMenu(anchor, menu, above = false) {
     closeMenu();
+    // a barra pode ter sido redesenhada (ex.: depois de reordenar): usa o botão novo, com o mesmo id
+    if (!anchor.isConnected && anchor.id) anchor = document.getElementById(anchor.id) || anchor;
     (document.fullscreenElement || document.body).appendChild(menu);
     const r = anchor.getBoundingClientRect();
     const m = menu.getBoundingClientRect();
@@ -262,6 +264,7 @@
 
     // Configurações (por último)
     const gear = el('button', 'ytc-pill ytc-icon-only');
+    gear.id = 'ytc-gear';
     gear.title = 'Configurações do YT Custom';
     gear.appendChild(svg(ICON_GEAR));
     gear.addEventListener('click', () => (openMenu ? closeMenu() : settingsMenu(gear)));

@@ -32,6 +32,7 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 - Salvar e tirar de playlists usa a API interna do YouTube (`youtubei/v1/playlist/get_add_to_playlist` e `browse/edit_playlist`), autenticada com o cabeçalho `SAPISIDHASH` montado a partir do cookie da sessão. Nada sai do navegador.
 - A interface é montada com `createElement` em vez de `innerHTML`, porque o YouTube exige Trusted Types.
 - Um `MutationObserver` recoloca os botões quando o YouTube redesenha a página.
+- Um service worker (`background.js`) recarrega a extensão sozinho quando os arquivos mudam, só no modo de desenvolvedor.
 - As configurações ficam no `localStorage` do youtube.com (chaves `ytc.*`).
 
 ## Instalar
@@ -39,3 +40,5 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 1. Baixe ou clone este repositório.
 2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta.
+
+Carregada sem compactação, a extensão confere os próprios arquivos a cada 30 segundos. Se algum mudou, ela se recarrega sozinha e atualiza as abas do YouTube (`background.js`).
