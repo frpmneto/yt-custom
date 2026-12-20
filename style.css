@@ -41,7 +41,6 @@ ytd-watch-metadata #actions ytd-menu-renderer > yt-icon-button.dropdown-trigger 
 .ytc-pill svg { width: 24px !important; height: 24px !important; min-width: 24px; fill: currentColor; flex-shrink: 0; }
 .ytc-pill span { min-width: 0; }
 .ytc-pill.ytc-on svg { color: #3ea6ff; fill: #3ea6ff; }
-.ytc-pill.ytc-empty { opacity: .6; font-style: italic; }
 .ytc-pill.ytc-busy { opacity: .5; pointer-events: none; }
 
 /* ---------- Menus ---------- */
@@ -77,6 +76,16 @@ ytd-watch-metadata #actions ytd-menu-renderer > yt-icon-button.dropdown-trigger 
 .ytc-item svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
 .ytc-item.ytc-on svg { fill: #3ea6ff; }
 .ytc-item .ytc-tag { margin-left: auto; font-size: 11px; opacity: .6; }
+.ytc-item .ytc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ytc-del {
+  margin-left: auto; margin-right: -8px; flex-shrink: 0;
+  width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: none; color: inherit; cursor: pointer; opacity: .6;
+}
+.ytc-del:hover { opacity: 1; background: rgba(255,255,255,.12); }
+.ytc-del svg { width: 18px; height: 18px; }
+.ytc-add { opacity: .8; }
 .ytc-sep { height: 1px; margin: 6px 0; background: rgba(255,255,255,.1); }
 
 /* ---------- Velocidade no player ---------- */

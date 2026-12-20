@@ -5,7 +5,7 @@
   if (window.__ytcLoaded) return;
   window.__ytcLoaded = true;
 
-  const LS_SLOTS = 'ytc.slots';   // [{id, title}, {id, title}]
+  const LS_SLOTS = 'ytc.slots';   // [{id, title}, ...]: quantos botões o usuário quiser
   const LS_SPEED = 'ytc.speed';
   const LS_SIDEBAR = 'ytc.sidebar'; // {id, title}: playlist com atalho no menu lateral
   const LS_STEP = 'ytc.step'; // passo da roda (botão de velocidade e Ctrl + roda)
@@ -17,6 +17,7 @@
 
   // ---------------- utilidades ----------------
   const $ = (s, r = document) => r.querySelector(s);
+  const loadSlots = () => load(LS_SLOTS, []).filter(s => s?.id);
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const videoId = () => location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null;
@@ -25,6 +26,7 @@
   const ICON_FILLED = 'M19 3H5v18l7-5 7 5V3z';
   const ICON_GEAR = 'M19.14 12.94a7.1 7.1 0 000-1.88l2.03-1.58-1.92-3.32-2.39.96a7 7 0 00-1.62-.94L14.88 3.6h-3.84l-.36 2.54c-.58.24-1.12.56-1.62.94l-2.39-.96-1.92 3.32 2.03 1.58a7.1 7.1 0 000 1.88l-2.03 1.58 1.92 3.32 2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54h3.84l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96 1.92-3.32-2.03-1.58zM12.96 15.6a3.6 3.6 0 110-7.2 3.6 3.6 0 010 7.2z';
   const ICON_CHECK = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+  const ICON_PLUS = 'M20 12.5h-7.5V20h-1v-7.5H4v-1h7.5V4h1v7.5H20z';
   const ICON_LIST = 'M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z';
 
   function svg(d) {
@@ -147,17 +149,17 @@
     if (!vid) return;
     try { if (playlistsFor !== vid) await fetchPlaylists(vid); }
     catch (e) { toast(`Erro: ${e.message}`); return; }
-    const slots = load(LS_SLOTS, []);
+    const slots = loadSlots();
     const menu = el('div', 'ytc-menu');
     menu.appendChild(el('div', 'ytc-menu-title',
-      mode === 'pick' ? `Escolher playlist do botão ${slotIndex + 1}`
+      mode === 'pick' ? (slotIndex >= slots.length ? 'Adicionar botão' : `Trocar "${slots[slotIndex].title}" por…`)
         : mode === 'sidebar' ? 'Playlist do menu lateral' : 'Salvar em…'));
     for (const pl of playlists) {
       const item = el('div', 'ytc-item' + (mode === 'toggle' && pl.on ? ' ytc-on' : ''));
       item.appendChild(mode === 'toggle' ? svg(pl.on ? ICON_FILLED : ICON_OUTLINE) : svg(ICON_LIST));
       item.appendChild(el('span', null, pl.title));
       const si = slots.findIndex(s => s?.id === pl.id);
-      if (si >= 0) item.appendChild(el('span', 'ytc-tag', `botão ${si + 1}`));
+      if (si >= 0) item.appendChild(el('span', 'ytc-tag', 'tem botão'));
       item.addEventListener('click', async () => {
         closeMenu();
         if (mode === 'sidebar') {
@@ -165,9 +167,10 @@
           toast(`Menu lateral → "${pl.title}"`);
           ensureSidebarEntry();
         } else if (mode === 'pick') {
+          const isNew = slotIndex >= slots.length;
           slots[slotIndex] = { id: pl.id, title: pl.title };
           save(LS_SLOTS, slots);
-          toast(`Botão ${slotIndex + 1} → "${pl.title}"`);
+          toast(isNew ? `Botão "${pl.title}" adicionado` : `Botão trocado para "${pl.title}"`);
           renderBar();
         } else {
           try { await toggle(pl); } catch (e) { toast(`Erro: ${e.message}`); }
@@ -217,16 +220,7 @@
 
     // O "Salvar" normal é o do próprio YouTube (fica logo antes desta barra).
     // Playlists fixas
-    const slots = load(LS_SLOTS, []);
-    for (const i of [0, 1]) {
-      const s = slots[i];
-      if (!s) {
-        const b = pill(`Botão ${i + 1}…`, false, ' ytc-empty');
-        b.title = 'Clique para escolher a playlist deste botão';
-        b.addEventListener('click', () => playlistMenu(b, 'pick', i));
-        bar.appendChild(b);
-        continue;
-      }
+    for (const s of loadSlots()) {
       const pl = fresh ? playlists.find(p => p.id === s.id) : null;
       const b = pill(pl?.title || s.title, !!pl?.on);
       b.title = (pl?.on ? `Tirar de "${s.title}"` : `Salvar em "${s.title}"`);
@@ -255,17 +249,34 @@
   }
 
   function settingsMenu(anchor) {
-    const slots = load(LS_SLOTS, []);
+    const slots = loadSlots();
     const menu = el('div', 'ytc-menu');
     menu.appendChild(el('div', 'ytc-menu-title', 'Botões de playlist'));
-    for (const i of [0, 1]) {
+    slots.forEach((s, i) => {
       const item = el('div', 'ytc-item');
+      item.title = 'Clique para trocar a playlist deste botão';
       item.appendChild(svg(ICON_LIST));
-      item.appendChild(el('span', null, `Botão ${i + 1}`));
-      item.appendChild(el('span', 'ytc-tag', slots[i]?.title || 'não escolhido'));
+      item.appendChild(el('span', 'ytc-name', s.title));
+      const del = el('button', 'ytc-del');
+      del.title = `Apagar o botão "${s.title}"`;
+      del.appendChild(svg(ICON_TRASH));
+      del.addEventListener('click', e => {
+        e.stopPropagation();
+        slots.splice(i, 1);
+        save(LS_SLOTS, slots);
+        renderBar();
+        settingsMenu(anchor);
+      });
+      item.appendChild(del);
       item.addEventListener('click', () => { closeMenu(); playlistMenu(anchor, 'pick', i); });
       menu.appendChild(item);
-    }
+    });
+    const add = el('div', 'ytc-item ytc-add');
+    add.appendChild(svg(ICON_PLUS));
+    add.appendChild(el('span', null, 'Adicionar botão'));
+    add.addEventListener('click', () => { closeMenu(); playlistMenu(anchor, 'pick', slots.length); });
+    menu.appendChild(add);
+    menu.appendChild(el('div', 'ytc-sep'));
     const side = el('div', 'ytc-item');
     side.appendChild(svg(ICON_LIST));
     side.appendChild(el('span', null, 'Menu lateral'));

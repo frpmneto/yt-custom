@@ -6,9 +6,9 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 
 **Botões embaixo do vídeo**
 - Tira Compartilhar, Download e Denunciar.
-- Dois botões de playlist fixa: um clique salva o vídeo na playlist, outro clique tira. As playlists são escolhidas na ⚙️.
+- Botões de playlist: um clique salva o vídeo na playlist, outro clique tira. Na ⚙️ você adiciona quantos quiser, troca a playlist de cada um ou apaga.
 - Botão de velocidade: o clique abre os valores prontos (0.5x a 4x) e a roda do mouse em cima dele aumenta ou diminui.
-- ⚙️ com as configurações: playlists dos botões, playlist do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K).
+- ⚙️ com as configurações: botões de playlist, playlist do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K).
 
 **Player**
 - Velocidade também no player, com Ctrl + roda em cima do vídeo e com Shift + > / <, usando o mesmo passo.
