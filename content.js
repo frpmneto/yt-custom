@@ -289,6 +289,39 @@
       });
       item.appendChild(del);
       item.addEventListener('click', () => { closeMenu(); playlistMenu(anchor, 'pick', i); });
+      // arrastar e soltar para mudar a ordem
+      item.draggable = true;
+      item.classList.add('ytc-slot');
+      item.addEventListener('dragstart', e => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(i));
+        item.classList.add('ytc-dragging');
+      });
+      item.addEventListener('dragend', () => {
+        item.classList.remove('ytc-dragging');
+        menu.querySelectorAll('.ytc-slot').forEach(x => x.classList.remove('ytc-drop-before', 'ytc-drop-after'));
+      });
+      item.addEventListener('dragover', e => {
+        e.preventDefault();
+        const r = item.getBoundingClientRect();
+        const after = e.clientY > r.top + r.height / 2;
+        menu.querySelectorAll('.ytc-slot').forEach(x => x.classList.remove('ytc-drop-before', 'ytc-drop-after'));
+        item.classList.add(after ? 'ytc-drop-after' : 'ytc-drop-before');
+      });
+      item.addEventListener('drop', e => {
+        e.preventDefault();
+        const from = +e.dataTransfer.getData('text/plain');
+        const r = item.getBoundingClientRect();
+        let to = i + (e.clientY > r.top + r.height / 2 ? 1 : 0);
+        if (Number.isNaN(from)) return;
+        if (from < to) to--;
+        if (from === to) { settingsMenu(anchor); return; }
+        const [moved] = slots.splice(from, 1);
+        slots.splice(to, 0, moved);
+        save(LS_SLOTS, slots);
+        renderBar();
+        settingsMenu(anchor);
+      });
       menu.appendChild(item);
     });
     const add = el('div', 'ytc-item ytc-add');
