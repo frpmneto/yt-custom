@@ -7,7 +7,7 @@
 
   const LS_SLOTS = 'ytc.slots';   // [{id, title}, ...]: quantos botões o usuário quiser
   const LS_SPEED = 'ytc.speed';
-  const LS_SIDEBAR = 'ytc.sidebar'; // {id, title}: playlist com atalho no menu lateral
+  const LS_SIDEBAR = 'ytc.sidebar'; // [{id, title}, ...]: playlists com atalho no menu lateral
   const LS_STEP = 'ytc.step'; // passo da roda (botão de velocidade e Ctrl + roda)
   const STEP_OPTIONS = [0.5, 1];
   const LS_QUALITY = 'ytc.quality'; // 'auto' ou a qualidade máxima escolhida
@@ -18,6 +18,8 @@
   // ---------------- utilidades ----------------
   const $ = (s, r = document) => r.querySelector(s);
   const loadSlots = () => load(LS_SLOTS, []).filter(s => s?.id);
+  // versão anterior guardava uma playlist só ({id, title}): vira lista
+  const loadSidebar = () => { const v = load(LS_SIDEBAR, []); return (Array.isArray(v) ? v : [v]).filter(s => s?.id); };
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const videoId = () => location.pathname === '/watch' ? new URLSearchParams(location.search).get('v') : null;
@@ -26,6 +28,8 @@
   const ICON_FILLED = 'M19 3H5v18l7-5 7 5V3z';
   const ICON_GEAR = 'M19.14 12.94a7.1 7.1 0 000-1.88l2.03-1.58-1.92-3.32-2.39.96a7 7 0 00-1.62-.94L14.88 3.6h-3.84l-.36 2.54c-.58.24-1.12.56-1.62.94l-2.39-.96-1.92 3.32 2.03 1.58a7.1 7.1 0 000 1.88l-2.03 1.58 1.92 3.32 2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54h3.84l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96 1.92-3.32-2.03-1.58zM12.96 15.6a3.6 3.6 0 110-7.2 3.6 3.6 0 010 7.2z';
   const ICON_CHECK = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+  const ICON_BOX = 'M19 5v14H5V5h14m0-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2z';
+  const ICON_BOX_ON = 'M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z';
   const ICON_PLUS = 'M20 12.5h-7.5V20h-1v-7.5H4v-1h7.5V4h1v7.5H20z';
   const ICON_LIST = 'M22 7H2v1h20V7zm-9 5H2v-1h11v1zm0 4H2v-1h11v1zm2 3v-8l7 4-7 4z';
 
@@ -153,8 +157,28 @@
     const menu = el('div', 'ytc-menu');
     menu.appendChild(el('div', 'ytc-menu-title',
       mode === 'pick' ? (slotIndex >= slots.length ? 'Adicionar botão' : `Trocar "${slots[slotIndex].title}" por…`)
-        : mode === 'sidebar' ? 'Playlist do menu lateral' : 'Salvar em…'));
+        : mode === 'sidebar' ? 'Playlists no menu lateral' : 'Salvar em…'));
+    const side = loadSidebar();
     for (const pl of playlists) {
+      if (mode === 'sidebar') {
+        // caixas de marcar: o menu fica aberto para marcar várias
+        const item = el('div', 'ytc-item');
+        const draw = () => {
+          const on = side.some(x => x.id === pl.id);
+          item.classList.toggle('ytc-on', on);
+          item.replaceChildren(svg(on ? ICON_BOX_ON : ICON_BOX), el('span', null, pl.title));
+        };
+        draw();
+        item.addEventListener('click', () => {
+          const i = side.findIndex(x => x.id === pl.id);
+          if (i >= 0) side.splice(i, 1); else side.push({ id: pl.id, title: pl.title });
+          save(LS_SIDEBAR, side);
+          draw();
+          ensureSidebarEntry();
+        });
+        menu.appendChild(item);
+        continue;
+      }
       const item = el('div', 'ytc-item' + (mode === 'toggle' && pl.on ? ' ytc-on' : ''));
       item.appendChild(mode === 'toggle' ? svg(pl.on ? ICON_FILLED : ICON_OUTLINE) : svg(ICON_LIST));
       item.appendChild(el('span', null, pl.title));
@@ -162,11 +186,7 @@
       if (si >= 0) item.appendChild(el('span', 'ytc-tag', 'tem botão'));
       item.addEventListener('click', async () => {
         closeMenu();
-        if (mode === 'sidebar') {
-          save(LS_SIDEBAR, { id: pl.id, title: pl.title });
-          toast(`Menu lateral → "${pl.title}"`);
-          ensureSidebarEntry();
-        } else if (mode === 'pick') {
+        if (mode === 'pick') {
           const isNew = slotIndex >= slots.length;
           slots[slotIndex] = { id: pl.id, title: pl.title };
           save(LS_SLOTS, slots);
@@ -280,7 +300,8 @@
     const side = el('div', 'ytc-item');
     side.appendChild(svg(ICON_LIST));
     side.appendChild(el('span', null, 'Menu lateral'));
-    side.appendChild(el('span', 'ytc-tag', load(LS_SIDEBAR, null)?.title || 'nenhuma'));
+    const sl = loadSidebar();
+    side.appendChild(el('span', 'ytc-tag', sl.length === 0 ? 'nenhuma' : sl.length === 1 ? sl[0].title : `${sl.length} playlists`));
     side.addEventListener('click', () => { closeMenu(); playlistMenu(anchor, 'sidebar'); });
     menu.appendChild(side);
     // Passo da roda: uma linha só, com as opções clicáveis
@@ -610,22 +631,10 @@
     }
   }
 
-  // ---------------- menu lateral: atalho pra uma playlist ----------------
-  // Fica entre "Watch later" e "Liked videos" na seção You. A playlist é escolhida na ⚙️.
-  function ensureSidebarEntry() {
-    const pl = load(LS_SIDEBAR, null);
-    let entry = $('#ytc-guide-pl');
-    if (!pl?.id) { entry?.remove(); return; }
-    const wl = [...document.querySelectorAll('ytd-guide-collapsible-section-entry-renderer ytd-guide-entry-renderer')]
-      .find(e => e.querySelector('a#endpoint[href="/playlist?list=WL"]'));
-    if (!wl) return;
-    if (entry && entry.previousElementSibling === wl && entry.dataset.list === pl.id) {
-      entry.classList.toggle('ytc-active', new URLSearchParams(location.search).get('list') === pl.id);
-      return;
-    }
-    entry?.remove();
-    entry = el('div', 'ytc-guide-entry');
-    entry.id = 'ytc-guide-pl';
+  // ---------------- menu lateral: atalhos pras playlists marcadas na ⚙️ ----------------
+  // Ficam logo depois de "Watch later" na seção You, na ordem em que foram marcadas.
+  function sidebarEntry(pl) {
+    const entry = el('div', 'ytc-guide-entry');
     entry.dataset.list = pl.id;
     const a = el('a');
     a.href = `/playlist?list=${pl.id}`;
@@ -638,8 +647,28 @@
     a.appendChild(icon);
     a.appendChild(el('span', null, pl.title));
     entry.appendChild(a);
-    entry.classList.toggle('ytc-active', new URLSearchParams(location.search).get('list') === pl.id);
-    wl.after(entry);
+    return entry;
+  }
+  function ensureSidebarEntry() {
+    const list = loadSidebar();
+    const current = [...document.querySelectorAll('.ytc-guide-entry')];
+    const wl = [...document.querySelectorAll('ytd-guide-collapsible-section-entry-renderer ytd-guide-entry-renderer')]
+      .find(e => e.querySelector('a#endpoint[href="/playlist?list=WL"]'));
+    if (!wl) { if (!list.length) current.forEach(e => e.remove()); return; }
+    // já está certo? (mesmas playlists, na mesma ordem, logo depois do Watch later)
+    let node = wl.nextElementSibling;
+    const ok = current.length === list.length && list.every(pl => {
+      const hit = node?.classList.contains('ytc-guide-entry') && node.dataset.list === pl.id;
+      node = node?.nextElementSibling;
+      return hit;
+    });
+    if (!ok) {
+      current.forEach(e => e.remove());
+      let prev = wl;
+      for (const pl of list) { const e = sidebarEntry(pl); prev.after(e); prev = e; }
+    }
+    const open = new URLSearchParams(location.search).get('list');
+    document.querySelectorAll('.ytc-guide-entry').forEach(e => e.classList.toggle('ytc-active', e.dataset.list === open));
   }
 
   // ---------------- ciclo de vida ----------------

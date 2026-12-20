@@ -8,7 +8,7 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 - Tira Compartilhar, Download e Denunciar.
 - Botões de playlist: um clique salva o vídeo na playlist, outro clique tira. Na ⚙️ você adiciona quantos quiser, troca a playlist de cada um ou apaga.
 - Botão de velocidade: o clique abre os valores prontos (0.5x a 4x) e a roda do mouse em cima dele aumenta ou diminui.
-- ⚙️ com as configurações: botões de playlist, playlist do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K).
+- ⚙️ com as configurações: botões de playlist, playlists do menu lateral, passo da roda (0.5x ou 1x) e qualidade (Auto, 1080p, 1440p ou 4K).
 
 **Player**
 - Velocidade também no player, com Ctrl + roda em cima do vídeo e com Shift + > / <, usando o mesmo passo.
@@ -24,7 +24,7 @@ Extensão do Chrome (Manifest V3) que deixa o YouTube do meu jeito. Substitui o 
 **Menu lateral**
 - Sem Home, Shorts, Downloads, Explore, Your videos, Podcasts, Report history e o rodapé.
 - Os canais de Subscriptions só aparecem ao clicar em Show more.
-- A seção You fica sempre aberta, com um atalho para uma playlist sua entre Watch later e Liked videos.
+- A seção You fica sempre aberta, com atalhos para as playlists que você marcar na ⚙️, logo depois de Watch later.
 
 ## Como funciona
 
