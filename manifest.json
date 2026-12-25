@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YT Custom",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Controles do YouTube do meu jeito: tira Share/Download/Report, salvar em playlists com 1 clique e controle de velocidade.",
   "content_scripts": [
     {

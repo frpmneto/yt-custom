@@ -185,25 +185,31 @@ html.ytc-quiet ytd-popup-container { opacity: 0 !important; }
 }
 
 /* ---------- Menu lateral ---------- */
+/* Em dez/2026 o YouTube juntou tudo numa seção só; as regras de seção abaixo
+   têm :not(:has(/feed/you)) para nunca esconder essa seção principal inteira. */
 /* Home e Shorts (a seção inteira do topo) */
-ytd-guide-section-renderer:has(> #items > ytd-guide-entry-renderer a#endpoint[href="/"]),
+ytd-guide-section-renderer:has(> #items > ytd-guide-entry-renderer a#endpoint[href="/"]):not(:has(a#endpoint[href="/feed/you"])),
 ytd-guide-entry-renderer:has(a#endpoint[href="/"]),
 ytd-guide-entry-renderer:has(a#endpoint[title="Shorts"]),
 /* Downloads */
 ytd-guide-entry-renderer:has(a#endpoint[href="/feed/downloads"]),
+ytd-guide-downloads-entry-renderer,
 /* Explore */
-ytd-guide-section-renderer:has(a#endpoint[href="/gaming"]),
-ytd-guide-section-renderer:has(a#endpoint[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]),
+ytd-guide-section-renderer:has(a#endpoint[href="/gaming"]):not(:has(a#endpoint[href="/feed/you"])),
+ytd-guide-section-renderer:has(a#endpoint[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]):not(:has(a#endpoint[href="/feed/you"])),
+/* Menu novo (dez/2026): Explore e More from YouTube viraram a subseção "More" */
+ytd-guide-collapsible-section-entry-renderer:has(a#endpoint[href="/gaming"]),
+ytd-guide-collapsible-section-entry-renderer:has(a#endpoint[href^="https://music.youtube.com"]),
 /* More from YouTube */
-ytd-guide-section-renderer:has(a#endpoint[href^="https://music.youtube.com"]),
-ytd-guide-section-renderer:has(a#endpoint[href="/labs"]),
+ytd-guide-section-renderer:has(a#endpoint[href^="https://music.youtube.com"]):not(:has(a#endpoint[href="/feed/you"])),
+ytd-guide-section-renderer:has(a#endpoint[href="/labs"]):not(:has(a#endpoint[href="/feed/you"])),
 /* You: Your videos, Podcasts e o "Show more/less" (sem eles a seção já fica toda aberta) */
 ytd-guide-entry-renderer:has(a#endpoint[href^="https://studio.youtube.com"]),
 ytd-guide-entry-renderer:has(a#endpoint[href="/feed/podcasts"]),
 ytd-guide-entry-renderer:has(a#endpoint[title="Podcasts"]),
 ytd-guide-collapsible-section-entry-renderer:has(a[href="/feed/you"]) ytd-guide-collapsible-entry-renderer,
 /* Report history e o rodapé (About, Press, Copyright…) */
-ytd-guide-section-renderer:has(a#endpoint[href="/reporthistory"]),
+ytd-guide-section-renderer:has(a#endpoint[href="/reporthistory"]):not(:has(a#endpoint[href="/feed/you"])),
 ytd-guide-renderer #footer,
 /* menu lateral fininho (quando recolhido) */
 ytd-mini-guide-entry-renderer:has(a[href="/"]),
@@ -211,9 +217,11 @@ ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
 ytd-mini-guide-entry-renderer:has(a[href="/feed/downloads"]) {
   display: none !important;
 }
-/* Subscriptions: nenhum canal até clicar em "Show more" */
+/* Subscriptions: nenhum canal até clicar em "Show more" (menu antigo e o novo de dez/2026) */
 ytd-guide-section-renderer:has(a#endpoint[href="/feed/subscriptions"])
-  #items:has(> ytd-guide-collapsible-entry-renderer:not([expanded])) > ytd-guide-entry-renderer {
+  #items:has(> ytd-guide-collapsible-entry-renderer:not([expanded])) > ytd-guide-entry-renderer,
+ytd-guide-collapsible-section-entry-renderer:has(#header-entry a#endpoint[href="/feed/subscriptions"])
+  #section-items:has(> ytd-guide-collapsible-entry-renderer:not([expanded])) > ytd-guide-entry-renderer {
   display: none !important;
 }
 
